@@ -15,7 +15,7 @@
     "fit_score": { "type": "integer" },
     "recommendation": {
       "type": "string",
-      "enum": ["postuler", "analyser", "veille", "ecarter"]
+      "enum": ["postuler", "analyser", "veille", "veille_faible", "ecarter"]
     },
     "category": { "type": "string" },
     "fit_reasons": {
@@ -38,7 +38,8 @@
         "ai_strategy_transformation",
         "leadership_management",
         "technical_ai_credibility",
-        "defense_sovereignty_operational",
+        "operational_deployment_scale",
+        "complex_environment",
         "senior_exposure",
         "personal_trajectory_fit"
       ],
@@ -46,7 +47,8 @@
         "ai_strategy_transformation": { "type": "integer" },
         "leadership_management": { "type": "integer" },
         "technical_ai_credibility": { "type": "integer" },
-        "defense_sovereignty_operational": { "type": "integer" },
+        "operational_deployment_scale": { "type": "integer" },
+        "complex_environment": { "type": "integer" },
         "senior_exposure": { "type": "integer" },
         "personal_trajectory_fit": { "type": "integer" }
       }

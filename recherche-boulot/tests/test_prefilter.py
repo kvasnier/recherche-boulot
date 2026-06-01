@@ -78,3 +78,36 @@ def test_prefilter_excludes_pure_commercial_role() -> None:
     decision = evaluate_job(job, PROFILE)
     assert decision.excluded is True
     assert decision.keep is False
+
+
+def test_prefilter_keeps_hybrid_customer_facing_ai_role() -> None:
+    job = JobPosting(
+        source="x",
+        source_type="lever",
+        company="Example",
+        title="Senior AI Deployment Strategist",
+        url="https://example.com/5",
+        description_clean=(
+            "Customer-facing strategic advisory, presales and postsales leadership, "
+            "AI deployment, C-suite workshops and cross-functional delivery."
+        ),
+        content_hash="5",
+    )
+    decision = evaluate_job(job, PROFILE)
+    assert decision.excluded is False
+    assert decision.keep is True
+
+
+def test_prefilter_keeps_regulated_ai_governance_role() -> None:
+    job = JobPosting(
+        source="x",
+        source_type="manual_url",
+        company="Example Bank",
+        title="AI Governance Manager",
+        url="https://example.com/6",
+        description_clean="Model risk, compliance, AI governance and senior stakeholder management.",
+        content_hash="6",
+    )
+    decision = evaluate_job(job, PROFILE)
+    assert decision.excluded is False
+    assert decision.keep is True

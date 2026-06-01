@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 
 from jobagent.models import JobPosting, Recommendation, SourceChecklistItem
+from jobagent.pipeline.sector import classify_sector
 
 
 def render_markdown(jobs: list[JobPosting]) -> str:
@@ -17,14 +18,16 @@ def render_markdown(jobs: list[JobPosting]) -> str:
         f"- Offres totales: {len(jobs)}",
         f"- A postuler: {len(groups['postuler'])}",
         f"- A analyser: {len(groups['analyser'])}",
-        f"- En veille: {len(groups['veille'])}",
+        f"- En veille active: {len(groups['veille'])}",
+        f"- En veille faible: {len(groups['veille_faible'])}",
         f"- Ecartees: {len(groups['ecarter'])}",
         "",
     ]
     sections = [
         ("Top offres a postuler", groups["postuler"]),
         ("Offres a analyser", groups["analyser"]),
-        ("Offres en veille", groups["veille"]),
+        ("Offres en veille active", groups["veille"]),
+        ("Offres en veille faible", groups["veille_faible"]),
         ("Offres ecartees", groups["ecarter"]),
         ("Offres non scorees", groups["non_scored"]),
     ]
@@ -43,6 +46,7 @@ def _render_job(job: JobPosting) -> list[str]:
         f"### {job.title} - {job.company}",
         "",
         f"- Localisation: {job.location or 'Non precisee'}",
+        f"- Secteur: {classify_sector(job)}",
         f"- Lien: {job.url}",
         f"- Score: {job.fit_score if job.fit_score is not None else 'N/A'}",
         f"- Recommandation: {job.recommendation.value if job.recommendation else 'non_scoree'}",
@@ -58,6 +62,7 @@ def _group_jobs_by_recommendation(jobs: list[JobPosting]) -> dict[str, list[JobP
         Recommendation.POSTULER.value: [],
         Recommendation.ANALYSER.value: [],
         Recommendation.VEILLE.value: [],
+        Recommendation.VEILLE_FAIBLE.value: [],
         Recommendation.ECARTER.value: [],
         "non_scored": [],
     }
@@ -87,3 +92,21 @@ def render_source_checklist(items: list[SourceChecklistItem]) -> str:
             ]
         )
     return "\n".join(lines).strip() + "\n"
+
+
+def render_source_expansion_checklist() -> str:
+    actions = [
+        "creer alertes LinkedIn larges",
+        "creer alertes Welcome to the Jungle",
+        "creer alertes Apec",
+        "creer alertes eFinancialCareers",
+        "recuperer les URLs careers des entreprises cibles",
+        "identifier les ATS utilises",
+        "remplir les slugs Lever / Greenhouse / Ashby / SmartRecruiters",
+        "verifier les conditions d’utilisation avant scraping",
+    ]
+    lines = ["# Source Expansion Checklist", ""]
+    for action in actions:
+        lines.append(f"- [ ] {action}")
+    lines.append("")
+    return "\n".join(lines)

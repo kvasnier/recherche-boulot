@@ -23,6 +23,7 @@ class Recommendation(str, Enum):
     POSTULER = "postuler"
     ANALYSER = "analyser"
     VEILLE = "veille"
+    VEILLE_FAIBLE = "veille_faible"
     ECARTER = "ecarter"
 
 
@@ -30,7 +31,8 @@ class ScoreBreakdown(BaseModel):
     ai_strategy_transformation: int = Field(ge=0, le=25)
     leadership_management: int = Field(ge=0, le=20)
     technical_ai_credibility: int = Field(ge=0, le=20)
-    defense_sovereignty_operational: int = Field(ge=0, le=15)
+    operational_deployment_scale: int = Field(ge=0, le=15)
+    complex_environment: int = Field(ge=0, le=10)
     senior_exposure: int = Field(ge=0, le=10)
     personal_trajectory_fit: int = Field(ge=0, le=10)
 

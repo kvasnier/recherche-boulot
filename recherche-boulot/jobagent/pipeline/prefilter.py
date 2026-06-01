@@ -21,7 +21,7 @@ def evaluate_job(job: JobPosting, profile: ProfileConfig) -> PrefilterDecision:
     positive = [term for term in profile.positive_keywords if term.lower() in haystack]
     negative = [term for term in profile.negative_keywords if term.lower() in haystack]
     excluded = _is_excluded_role(negative, haystack)
-    keep = bool(positive) and not excluded
+    keep = (_has_base_fit_signal(haystack, positive, profile.job_families) or bool(positive)) and not excluded
     return PrefilterDecision(
         keep=keep,
         excluded=excluded,
@@ -88,15 +88,60 @@ def _is_individual_contributor_data_science_role(haystack: str) -> bool:
 
 
 def _is_pure_commercial_role(matches: list[str], haystack: str) -> bool:
-    commercial_terms = {
-        "sales",
-        "sdr",
+    commercial_title_terms = [
         "account executive",
+        "business development representative",
+        "sales development representative",
+        "sdr",
+        "account manager",
+        "sales manager",
+        "business development manager",
         "product marketing",
-        "business development",
-    }
-    has_commercial_signal = any(term in commercial_terms for term in matches) or any(
-        term in haystack for term in commercial_terms
-    )
-    strategic_ai_terms = ["ai", "strategy", "deployment", "advisory", "transformation", "solution"]
-    return has_commercial_signal and not any(term in haystack for term in strategic_ai_terms)
+    ]
+    has_commercial_title = any(term in haystack for term in commercial_title_terms)
+    hybrid_terms = [
+        "ai",
+        "strategy",
+        "deployment",
+        "advisory",
+        "transformation",
+        "solution",
+        "technical",
+        "presales",
+        "postsales",
+        "customer",
+        "c-suite",
+        "change management",
+        "adoption",
+    ]
+    return has_commercial_title and not any(term in haystack for term in hybrid_terms)
+
+
+def _has_base_fit_signal(haystack: str, positive_matches: list[str], job_families: list[str]) -> bool:
+    if positive_matches:
+        return True
+    broad_terms = [
+        "ai strategy",
+        "ai transformation",
+        "ai deployment",
+        "deployment",
+        "transformation",
+        "governance",
+        "model risk",
+        "responsible ai",
+        "head of ai",
+        "head of data science",
+        "director ai",
+        "strategic advisory",
+        "enterprise ai",
+        "forward deployed",
+        "solution strategy",
+        "regulated environment",
+        "operational resilience",
+        "financial services",
+        "insurance transformation",
+        "industrial ai",
+    ]
+    if any(term in haystack for term in broad_terms):
+        return True
+    return any(family.lower() in haystack for family in job_families)

@@ -38,10 +38,12 @@ def _parse_eml(path: Path, source) -> list[RawJob]:
 def _parse_html(html: str, source) -> list[RawJob]:
     soup = BeautifulSoup(html, "html.parser")
     jobs: list[RawJob] = []
+    seen_urls: set[str] = set()
     for link in soup.find_all("a", href=True):
         href = link["href"]
-        if "linkedin.com/jobs/view" not in href:
+        if not _is_supported_alert_link(href) or href in seen_urls:
             continue
+        seen_urls.add(href)
         title = link.get_text(" ", strip=True)
         domain = urlparse(href).netloc
         jobs.append(
@@ -55,3 +57,18 @@ def _parse_html(html: str, source) -> list[RawJob]:
             )
         )
     return jobs
+
+
+def _is_supported_alert_link(href: str) -> bool:
+    supported_domains = [
+        "linkedin.com/jobs/view",
+        "welcometothejungle.com",
+        "apec.fr",
+        "efinancialcareers",
+        "hellowork.com",
+        "lesjeudis.com",
+        "francetravail.fr",
+        "indeed.com",
+        "indeed.fr",
+    ]
+    return any(domain in href for domain in supported_domains)

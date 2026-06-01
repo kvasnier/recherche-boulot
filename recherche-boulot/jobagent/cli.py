@@ -6,14 +6,20 @@ from pathlib import Path
 import typer
 from sqlmodel import select
 
-from jobagent.config import CONFIG_DIR, ROOT_DIR, load_profile, load_settings, load_sources
+from jobagent.config import CONFIG_DIR, ROOT_DIR, SourceConfig, load_profile, load_settings, load_sources
 from jobagent.db import init_db, session_scope, upsert_job
+from jobagent.discovery import write_generated_sources, discover_sources
 from jobagent.fetchers import FETCHER_REGISTRY
+from jobagent.ingest import ingest_url_as_raw_job
 from jobagent.models import JobPosting, SourceChecklistItem
 from jobagent.pipeline.deduplicate import deduplicate_jobs
 from jobagent.pipeline.normalize import normalize_raw_job
 from jobagent.pipeline.prefilter import apply_prefilter, evaluate_job
-from jobagent.pipeline.report import generate_reports, generate_source_checklist
+from jobagent.pipeline.report import (
+    generate_reports,
+    generate_source_checklist,
+    generate_source_expansion_checklist,
+)
 from jobagent.pipeline.score import ScoreMode, score_job
 
 app = typer.Typer(help="Local job search automation for senior AI leadership roles.")
@@ -51,13 +57,9 @@ def fetch() -> None:
         except Exception as exc:  # pragma: no cover - network dependent
             typer.echo(f"Echec source {source.name}: {exc}")
             continue
-        for raw_job in raw_jobs:
-            normalized = normalize_raw_job(raw_job)
-            decision = evaluate_job(normalized, profile)
-            if decision.excluded:
-                skipped_jobs += 1
-                continue
-            fetched_jobs.append(apply_prefilter(normalized, profile))
+        imported_jobs, source_skipped = _process_raw_jobs(raw_jobs, profile)
+        fetched_jobs.extend(imported_jobs)
+        skipped_jobs += source_skipped
     deduped = deduplicate_jobs(fetched_jobs)
     with session_scope() as session:
         for job in deduped:
@@ -148,6 +150,46 @@ def sources_check() -> None:
     typer.echo(f"Checklist generee: {path}")
 
 
+@app.command("discover-ats")
+def discover_ats() -> None:
+    """Detecte les ATS probables a partir des domains ou URLs careers et genere `sources.generated.yml`."""
+    settings = load_settings()
+    discovered = discover_sources(load_sources().sources, settings)
+    path = write_generated_sources(discovered)
+    typer.echo(f"Configuration generee: {path}")
+
+
+@app.command("ingest-url")
+def ingest_url(url: str, score_now: bool = typer.Option(True, help="Scorer immediatement l'offre ingeree.")) -> None:
+    """Ingere une fiche d'offre individuelle et la stocke en base."""
+    settings = load_settings()
+    profile = load_profile()
+    raw_job = ingest_url_as_raw_job(url, settings)
+    jobs, skipped_jobs = _process_raw_jobs([raw_job], profile)
+    if skipped_jobs:
+        typer.echo("Offre exclue avant insertion.")
+        return
+    if not jobs:
+        typer.echo("Aucune offre ingeree.")
+        return
+    job = jobs[0]
+    if score_now and job.status != "rejected":
+        job = score_job(job, profile, mode="auto")
+    with session_scope() as session:
+        stored = upsert_job(session, job)
+    typer.echo(
+        f"Offre ingeree: {stored.title} ({stored.company}) - "
+        f"{stored.recommendation.value if stored.recommendation else 'non_scoree'}"
+    )
+
+
+@app.command("source-expansion-checklist")
+def source_expansion_checklist() -> None:
+    """Genere une checklist dediee a l'elargissement des sources et alertes."""
+    path = generate_source_expansion_checklist(ROOT_DIR / "reports")
+    typer.echo(f"Checklist generee: {path}")
+
+
 def _build_checklist_item(source) -> SourceChecklistItem:
     if "cloudflare-blocked" in source.tags:
         return SourceChecklistItem(
@@ -155,7 +197,7 @@ def _build_checklist_item(source) -> SourceChecklistItem:
             source_type=source.type,
             company=source.company,
             enabled=source.enabled,
-            access_method="Page publique mais protection anti-bot / Cloudflare sur le site cible",
+            access_method="Page publique mais protection anti-bot / Cloudflare sur le site cible, y compris sur les fiches jobs ou sitemaps",
             automatable="non",
             manual_actions=[
                 "Passer par les alertes ou URLs filtrees manuelles",
@@ -164,6 +206,36 @@ def _build_checklist_item(source) -> SourceChecklistItem:
             ],
             risks=["Blocage serveur cote site", "Aucun contournement anti-bot autorise"],
             implementation_priority="moyenne",
+        )
+    if source.type == "thales_sitemap":
+        return SourceChecklistItem(
+            name=source.name,
+            source_type=source.type,
+            company=source.company,
+            enabled=source.enabled,
+            access_method="Sitemaps publics Thales, puis lecture des fiches jobs publiques",
+            automatable="oui",
+            manual_actions=[
+                "Verifier que le sitemap index repond encore",
+                "Verifier que les fiches jobs restent exposees en JSON-LD",
+            ],
+            risks=["Changement de structure sitemap", "Variation du JSON-LD des fiches jobs"],
+            implementation_priority="haute",
+        )
+    if source.type == "mbda_careers":
+        return SourceChecklistItem(
+            name=source.name,
+            source_type=source.type,
+            company=source.company,
+            enabled=source.enabled,
+            access_method="Pages publiques MBDA cote serveur avec pagination et fiches detail",
+            automatable="oui",
+            manual_actions=[
+                "Verifier que la pagination careers reste stable",
+                "Verifier que les fiches conservent les attributs data-mt-job-*",
+            ],
+            risks=["Changement de pagination HTML", "Changement des attributs de metadonnees de fiches"],
+            implementation_priority="haute",
         )
     if source.type == "linkedin_email":
         return SourceChecklistItem(
@@ -197,7 +269,7 @@ def _build_checklist_item(source) -> SourceChecklistItem:
             risks=["Structure HTML changeante", "Aucun contournement anti-bot autorise"],
             implementation_priority="moyenne",
         )
-    if source.type in {"lever", "greenhouse", "ashby"}:
+    if source.type in {"lever", "greenhouse", "ashby", "smartrecruiters", "teamtailor", "recruitee"}:
         return SourceChecklistItem(
             name=source.name,
             source_type=source.type,
@@ -224,6 +296,19 @@ def _build_checklist_item(source) -> SourceChecklistItem:
         risks=["Source non qualifiee"],
         implementation_priority="basse",
     )
+
+
+def _process_raw_jobs(raw_jobs, profile) -> tuple[list[JobPosting], int]:
+    fetched_jobs: list[JobPosting] = []
+    skipped_jobs = 0
+    for raw_job in raw_jobs:
+        normalized = normalize_raw_job(raw_job)
+        decision = evaluate_job(normalized, profile)
+        if decision.excluded:
+            skipped_jobs += 1
+            continue
+        fetched_jobs.append(apply_prefilter(normalized, profile))
+    return fetched_jobs, skipped_jobs
 
 
 if __name__ == "__main__":

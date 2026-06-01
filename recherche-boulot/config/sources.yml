@@ -1,108 +1,539 @@
+query_families:
+  - "AI Strategy"
+  - "AI Transformation"
+  - "AI Deployment"
+  - "AI Adoption"
+  - "GenAI Lead"
+  - "GenAI Transformation"
+  - "AI Program Director"
+  - "AI Practice Lead"
+  - "Head of AI"
+  - "Head of Data Science"
+  - "Director AI"
+  - "Applied AI Lead"
+  - "Enterprise AI Architect"
+  - "AI Solutions Strategist"
+  - "Forward Deployed AI"
+  - "Principal AI Consultant"
+  - "Data & AI Director"
+  - "AI Governance"
+  - "Responsible AI"
+  - "AI Risk"
+  - "Model Risk"
+  - "AI Factory"
+  - "AI Platform"
+  - "AI for Operations"
+  - "Industrial AI"
+  - "Decision Support"
+  - "Data Fusion"
+  - "Digital Transformation"
+  - "C-level AI advisory"
+  - "Strategic AI Advisor"
 sources:
   - name: mistral
     type: lever
     company: Mistral AI
     enabled: true
     company_slug: mistral
-    tags: ["genai", "deployment", "sovereign-ai"]
-  - name: safran_ai
-    type: generic_html
-    company: Safran.AI
-    enabled: false
-    search_urls:
-      - "https://www.safran-group.com/jobs?items_per_page=50&countries%5B%5D=1002-france&sort=relevance"
-    selectors:
-      job_card: ""
-      title: ""
-      location: ""
-      url: ""
-    tags: ["defense", "industry", "cloudflare-blocked", "manual-feed"]
-  - name: hugging_face
-    type: generic_html
-    company: Hugging Face
-    enabled: false
-    search_urls:
-      - "https://huggingface.co/careers"
-    selectors:
-      job_card: ""
-      title: ""
-      location: ""
-      url: ""
-    tags: ["genai", "manual-feed"]
+    career_urls: ["https://jobs.lever.co/mistral"]
+    domains: ["jobs.lever.co", "mistral.ai"]
+    tags: ["startup", "genai", "sovereign-ai", "cloud-data"]
+
   - name: dataiku
     type: greenhouse
     company: Dataiku
-    enabled: false
+    enabled: true
     board_token: dataiku
-    tags: ["enterprise-ai"]
+    career_urls: ["https://boards.greenhouse.io/dataiku"]
+    domains: ["boards.greenhouse.io", "dataiku.com"]
+    tags: ["cloud-data", "enterprise-ai"]
+
   - name: harmattan
     type: ashby
     company: Harmattan AI
-    enabled: false
+    enabled: true
     company_slug: harmattan-ai
-    tags: ["defense", "sovereignty"]
+    career_urls: ["https://jobs.ashbyhq.com/harmattan-ai"]
+    domains: ["jobs.ashbyhq.com", "harmattan.ai"]
+    tags: ["startup", "defense", "sovereignty"]
+
+  - name: thales
+    type: thales_sitemap
+    company: Thales
+    enabled: true
+    search_urls: ["https://careers.thalesgroup.com/fr/fr/sitemap_index.xml"]
+    career_urls: ["https://careers.thalesgroup.com/fr/fr/search-results"]
+    domains: ["careers.thalesgroup.com", "thalesgroup.com"]
+    tags: ["defense", "critical-industry", "official-sitemap"]
+
+  - name: mbda
+    type: mbda_careers
+    company: MBDA
+    enabled: true
+    search_urls: ["https://www.mbda-systems.com/country-fr/careers/job-vacancies"]
+    career_urls: ["https://www.mbda-systems.com/country-fr/careers/job-vacancies"]
+    domains: ["mbda-systems.com"]
+    tags: ["defense", "critical-industry", "official-careers-site"]
+
   - name: linkedin_alerts
     type: linkedin_email
     company: LinkedIn Alerts
     enabled: false
     import_dir: "./imports/linkedin"
-    tags: ["manual-feed"]
-  - name: welcome_to_the_jungle_urls
+    tags: ["manual-feed", "alerts"]
+
+  - name: wttj_alerts
+    type: linkedin_email
+    company: Welcome to the Jungle Alerts
+    enabled: false
+    import_dir: "./imports/wttj"
+    tags: ["manual-feed", "alerts", "startup"]
+
+  - name: apec_alerts
+    type: linkedin_email
+    company: Apec Alerts
+    enabled: false
+    import_dir: "./imports/apec"
+    tags: ["manual-feed", "alerts", "generalist"]
+
+  - name: efinancialcareers_alerts
+    type: linkedin_email
+    company: eFinancialCareers Alerts
+    enabled: false
+    import_dir: "./imports/efinancialcareers"
+    tags: ["manual-feed", "alerts", "banking"]
+
+  - name: apec
+    type: generic_html
+    company: Apec
+    enabled: false
+    career_urls: ["https://www.apec.fr/candidat/recherche-emploi.html/emploi"]
+    domains: ["apec.fr"]
+    tags: ["generalist", "manual-feed"]
+
+  - name: indeed
+    type: generic_html
+    company: Indeed
+    enabled: false
+    career_urls: ["https://fr.indeed.com/jobs"]
+    domains: ["fr.indeed.com", "indeed.com"]
+    tags: ["generalist", "manual-feed"]
+
+  - name: glassdoor
+    type: generic_html
+    company: Glassdoor
+    enabled: false
+    career_urls: ["https://www.glassdoor.fr/Emploi/index.htm"]
+    domains: ["glassdoor.fr", "glassdoor.com"]
+    tags: ["generalist", "manual-feed"]
+
+  - name: hellowork
+    type: generic_html
+    company: HelloWork
+    enabled: false
+    career_urls: ["https://www.hellowork.com/fr-fr/emploi/recherche.html"]
+    domains: ["hellowork.com"]
+    tags: ["generalist", "manual-feed"]
+
+  - name: lesjeudis
+    type: generic_html
+    company: LesJeudis
+    enabled: false
+    career_urls: ["https://www.lesjeudis.com/recherche"]
+    domains: ["lesjeudis.com"]
+    tags: ["generalist", "manual-feed", "tech"]
+
+  - name: france_travail
+    type: generic_html
+    company: France Travail
+    enabled: false
+    career_urls: ["https://candidat.francetravail.fr/offres/recherche"]
+    domains: ["candidat.francetravail.fr", "francetravail.fr"]
+    tags: ["generalist", "manual-feed"]
+
+  - name: welcome_to_the_jungle
     type: generic_html
     company: Welcome to the Jungle
     enabled: false
-    search_urls: []
-    selectors:
-      job_card: "article"
-      title: "h2"
-      location: "[data-testid='job-location']"
-      url: "a"
-    tags: ["manual-feed"]
-  - name: thales
+    career_urls: ["https://www.welcometothejungle.com/fr/jobs"]
+    domains: ["welcometothejungle.com"]
+    tags: ["startup", "manual-feed", "cloudflare-blocked"]
+
+  - name: station_f_jobs
     type: generic_html
-    company: Thales
+    company: Station F Jobs
     enabled: false
-    search_urls:
-      - "URL_A_COMPLETER"
-    selectors:
-      job_card: ""
-      title: ""
-      location: ""
-      url: ""
-    tags: ["defense"]
-  - name: mbda
+    career_urls: ["https://jobs.stationf.co"]
+    domains: ["jobs.stationf.co"]
+    tags: ["startup", "manual-feed"]
+
+  - name: la_french_tech
     type: generic_html
-    company: MBDA
+    company: La French Tech
     enabled: false
-    search_urls:
-      - "URL_A_COMPLETER"
-    selectors:
-      job_card: ""
-      title: ""
-      location: ""
-      url: ""
-    tags: ["defense"]
-  - name: naval_group
+    career_urls: ["https://lafrenchtech.gouv.fr/fr/"]
+    domains: ["lafrenchtech.gouv.fr"]
+    tags: ["startup", "manual-feed"]
+
+  - name: wellfound
     type: generic_html
-    company: Naval Group
+    company: Wellfound
     enabled: false
-    search_urls:
-      - "URL_A_COMPLETER"
-    selectors:
-      job_card: ""
-      title: ""
-      location: ""
-      url: ""
-    tags: ["defense"]
-  - name: dassault_systemes
+    career_urls: ["https://wellfound.com/jobs"]
+    domains: ["wellfound.com"]
+    tags: ["startup", "manual-feed"]
+
+  - name: yc_work_at_a_startup
     type: generic_html
-    company: Dassault Systemes
+    company: Y Combinator Work at a Startup
     enabled: false
-    search_urls:
-      - "URL_A_COMPLETER"
-    selectors:
-      job_card: ""
-      title: ""
-      location: ""
-      url: ""
-    tags: ["industry"]
+    career_urls: ["https://www.workatastartup.com"]
+    domains: ["workatastartup.com"]
+    tags: ["startup", "manual-feed"]
+
+  - name: ai_jobs_net
+    type: generic_html
+    company: ai-jobs.net
+    enabled: false
+    career_urls: ["https://ai-jobs.net"]
+    domains: ["ai-jobs.net"]
+    tags: ["startup", "manual-feed", "specialized"]
+
+  - name: ai_jobs_com
+    type: generic_html
+    company: aijobs.com
+    enabled: false
+    career_urls: ["https://aijobs.com"]
+    domains: ["aijobs.com"]
+    tags: ["startup", "manual-feed", "specialized"]
+
+  - name: bnp_paribas
+    type: generic_html
+    company: BNP Paribas
+    enabled: false
+    career_urls: ["https://group.bnpparibas/emploi-carriere"]
+    domains: ["group.bnpparibas", "bnpparibas.com"]
+    tags: ["banking", "regulated"]
+
+  - name: societe_generale
+    type: generic_html
+    company: Société Générale
+    enabled: false
+    career_urls: ["https://careers.societegenerale.com"]
+    domains: ["careers.societegenerale.com", "societegenerale.com"]
+    tags: ["banking", "regulated"]
+
+  - name: credit_agricole
+    type: generic_html
+    company: Crédit Agricole
+    enabled: false
+    career_urls: ["https://groupecreditagricole.jobs"]
+    domains: ["groupecreditagricole.jobs", "credit-agricole.com"]
+    tags: ["banking", "regulated"]
+
+  - name: bpce_natixis
+    type: generic_html
+    company: BPCE / Natixis
+    enabled: false
+    career_urls: ["https://groupebpce.com/carrieres", "https://natixis.groupebpce.com/carrieres"]
+    domains: ["groupebpce.com", "natixis.groupebpce.com"]
+    tags: ["banking", "regulated"]
+
+  - name: la_banque_postale
+    type: generic_html
+    company: La Banque Postale
+    enabled: false
+    career_urls: ["https://www.labanquepostale.fr/carrieres.html"]
+    domains: ["labanquepostale.fr"]
+    tags: ["banking", "regulated"]
+
+  - name: credit_mutuel_arkea
+    type: generic_html
+    company: Crédit Mutuel Arkéa
+    enabled: false
+    career_urls: ["https://www.cm-arkea.com/arkea/recrutement"]
+    domains: ["cm-arkea.com"]
+    tags: ["banking", "regulated"]
+
+  - name: axa
+    type: generic_html
+    company: AXA
+    enabled: false
+    career_urls: ["https://careers.axa.com"]
+    domains: ["careers.axa.com", "axa.com"]
+    tags: ["insurance", "regulated"]
+
+  - name: allianz
+    type: generic_html
+    company: Allianz
+    enabled: false
+    career_urls: ["https://careers.allianz.com"]
+    domains: ["careers.allianz.com", "allianz.com"]
+    tags: ["insurance", "regulated"]
+
+  - name: cnp_assurances
+    type: generic_html
+    company: CNP Assurances
+    enabled: false
+    career_urls: ["https://www.cnp.fr/groupe-cnp-assurances/recrutement"]
+    domains: ["cnp.fr"]
+    tags: ["insurance", "regulated"]
+
+  - name: maif_macif_covea
+    type: generic_html
+    company: MAIF / MACIF / Covéa
+    enabled: false
+    career_urls:
+      - "https://recrutement.maif.fr"
+      - "https://www.macif.fr/assurance/particuliers/recrutement"
+      - "https://www.covea.com/fr/nous-rejoindre"
+    domains: ["maif.fr", "macif.fr", "covea.com"]
+    tags: ["insurance", "regulated"]
+
+  - name: efinancialcareers
+    type: generic_html
+    company: eFinancialCareers
+    enabled: false
+    career_urls: ["https://www.efinancialcareers.fr"]
+    domains: ["efinancialcareers.fr", "efinancialcareers.com"]
+    tags: ["banking", "manual-feed"]
+
+  - name: microsoft
+    type: generic_html
+    company: Microsoft
+    enabled: false
+    career_urls: ["https://jobs.careers.microsoft.com"]
+    domains: ["jobs.careers.microsoft.com", "microsoft.com"]
+    tags: ["cloud-data", "enterprise-software"]
+
+  - name: google_cloud
+    type: generic_html
+    company: Google Cloud
+    enabled: false
+    career_urls: ["https://www.google.com/about/careers/applications/jobs/results"]
+    domains: ["google.com", "careers.google.com"]
+    tags: ["cloud-data", "enterprise-software"]
+
+  - name: aws
+    type: generic_html
+    company: AWS
+    enabled: false
+    career_urls: ["https://www.amazon.jobs/en/teams/aws"]
+    domains: ["amazon.jobs", "aws.amazon.com"]
+    tags: ["cloud-data", "enterprise-software"]
+
+  - name: databricks
+    type: generic_html
+    company: Databricks
+    enabled: false
+    career_urls: ["https://www.databricks.com/company/careers/open-positions"]
+    domains: ["databricks.com"]
+    tags: ["cloud-data", "enterprise-software"]
+
+  - name: snowflake
+    type: generic_html
+    company: Snowflake
+    enabled: false
+    career_urls: ["https://careers.snowflake.com/us/en/search-results"]
+    domains: ["careers.snowflake.com", "snowflake.com"]
+    tags: ["cloud-data", "enterprise-software"]
+
+  - name: palantir
+    type: generic_html
+    company: Palantir
+    enabled: false
+    career_urls: ["https://www.palantir.com/careers"]
+    domains: ["palantir.com"]
+    tags: ["cloud-data", "critical-industry"]
+
+  - name: hugging_face
+    type: generic_html
+    company: Hugging Face
+    enabled: false
+    career_urls: ["https://huggingface.co/join-us"]
+    domains: ["huggingface.co"]
+    tags: ["startup", "cloud-data"]
+
+  - name: dust
+    type: generic_html
+    company: Dust
+    enabled: false
+    career_urls: ["https://dust.tt/jobs"]
+    domains: ["dust.tt"]
+    tags: ["startup", "cloud-data"]
+
+  - name: giskard
+    type: generic_html
+    company: Giskard
+    enabled: false
+    career_urls: ["https://www.giskard.ai/careers"]
+    domains: ["giskard.ai"]
+    tags: ["startup", "cloud-data"]
+
+  - name: lighton
+    type: generic_html
+    company: LightOn
+    enabled: false
+    career_urls: ["https://www.lighton.ai/company/careers"]
+    domains: ["lighton.ai"]
+    tags: ["startup", "cloud-data", "sovereign-ai"]
+
+  - name: h_company
+    type: generic_html
+    company: H Company
+    enabled: false
+    career_urls: ["https://www.hcompany.ai/careers"]
+    domains: ["hcompany.ai"]
+    tags: ["startup", "cloud-data"]
+
+  - name: poolside
+    type: generic_html
+    company: Poolside
+    enabled: false
+    career_urls: ["https://poolside.ai/careers"]
+    domains: ["poolside.ai"]
+    tags: ["startup", "cloud-data"]
+
+  - name: cohere
+    type: generic_html
+    company: Cohere
+    enabled: false
+    career_urls: ["https://cohere.com/careers"]
+    domains: ["cohere.com"]
+    tags: ["startup", "cloud-data"]
+
+  - name: anthropic
+    type: generic_html
+    company: Anthropic
+    enabled: false
+    career_urls: ["https://www.anthropic.com/careers"]
+    domains: ["anthropic.com"]
+    tags: ["startup", "cloud-data"]
+
+  - name: openai
+    type: generic_html
+    company: OpenAI
+    enabled: false
+    career_urls: ["https://openai.com/careers"]
+    domains: ["openai.com"]
+    tags: ["startup", "cloud-data"]
+
+  - name: edf
+    type: generic_html
+    company: EDF
+    enabled: false
+    career_urls: ["https://www.edf.fr/edf-recrute"]
+    domains: ["edf.fr"]
+    tags: ["critical-industry", "energy", "regulated"]
+
+  - name: engie
+    type: generic_html
+    company: Engie
+    enabled: false
+    career_urls: ["https://jobs.engie.com"]
+    domains: ["jobs.engie.com", "engie.com"]
+    tags: ["critical-industry", "energy", "regulated"]
+
+  - name: rte
+    type: generic_html
+    company: RTE
+    enabled: false
+    career_urls: ["https://www.rte-france.com/nous-rejoindre"]
+    domains: ["rte-france.com"]
+    tags: ["critical-industry", "energy", "regulated"]
+
+  - name: totalenergies
+    type: generic_html
+    company: TotalEnergies
+    enabled: false
+    career_urls: ["https://careers.totalenergies.com"]
+    domains: ["careers.totalenergies.com", "totalenergies.com"]
+    tags: ["critical-industry", "energy", "regulated"]
+
+  - name: air_liquide
+    type: generic_html
+    company: Air Liquide
+    enabled: false
+    career_urls: ["https://www.airliquide.com/careers"]
+    domains: ["airliquide.com"]
+    tags: ["critical-industry", "industry"]
+
+  - name: schneider_electric
+    type: generic_html
+    company: Schneider Electric
+    enabled: false
+    career_urls: ["https://www.se.com/ww/en/about-us/careers/job-openings/"]
+    domains: ["se.com"]
+    tags: ["critical-industry", "industry"]
+
+  - name: siemens
+    type: generic_html
+    company: Siemens
+    enabled: false
+    career_urls: ["https://jobs.siemens.com/careers"]
+    domains: ["jobs.siemens.com", "siemens.com"]
+    tags: ["critical-industry", "industry"]
+
+  - name: renault
+    type: generic_html
+    company: Renault
+    enabled: false
+    career_urls: ["https://www.renaultgroup.com/talents/"]
+    domains: ["renaultgroup.com"]
+    tags: ["critical-industry", "industry"]
+
+  - name: stellantis
+    type: generic_html
+    company: Stellantis
+    enabled: false
+    career_urls: ["https://careers.stellantis.com"]
+    domains: ["careers.stellantis.com", "stellantis.com"]
+    tags: ["critical-industry", "industry"]
+
+  - name: michelin
+    type: generic_html
+    company: Michelin
+    enabled: false
+    career_urls: ["https://jobs.michelin.com"]
+    domains: ["jobs.michelin.com", "michelin.com"]
+    tags: ["critical-industry", "industry"]
+
+  - name: sncf
+    type: generic_html
+    company: SNCF
+    enabled: false
+    career_urls: ["https://www.emploi.sncf.com"]
+    domains: ["emploi.sncf.com", "sncf.com"]
+    tags: ["critical-industry", "transport", "regulated"]
+
+  - name: adp
+    type: generic_html
+    company: ADP
+    enabled: false
+    career_urls: ["https://www.groupe-adp.com/fr/groupe/carrieres"]
+    domains: ["groupe-adp.com"]
+    tags: ["critical-industry", "transport"]
+
+  - name: orange
+    type: generic_html
+    company: Orange
+    enabled: false
+    career_urls: ["https://orange.jobs/site/en-home"]
+    domains: ["orange.jobs", "orange.com"]
+    tags: ["critical-industry", "telecom"]
+
+  - name: bouygues_telecom
+    type: generic_html
+    company: Bouygues Telecom
+    enabled: false
+    career_urls: ["https://www.bouyguestelecom.fr/carrieres"]
+    domains: ["bouyguestelecom.fr"]
+    tags: ["critical-industry", "telecom"]
+
+  - name: safran_ai
+    type: generic_html
+    company: Safran.AI
+    enabled: false
+    career_urls: ["https://www.safran-group.com/jobs"]
+    domains: ["safran-group.com"]
+    tags: ["critical-industry", "defense", "cloudflare-blocked", "manual-feed", "official-site-blocked"]

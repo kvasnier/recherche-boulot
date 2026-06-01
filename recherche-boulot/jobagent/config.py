@@ -29,14 +29,20 @@ class SourceConfig(BaseModel):
     enabled: bool = True
     company_slug: str | None = None
     board_token: str | None = None
+    company_identifier: str | None = None
     search_urls: list[str] = Field(default_factory=list)
+    career_urls: list[str] = Field(default_factory=list)
+    domains: list[str] = Field(default_factory=list)
     selectors: dict[str, str] = Field(default_factory=dict)
     import_dir: str | None = None
+    ats_hint: str | None = None
+    query_families: list[str] = Field(default_factory=list)
     tags: list[str] = Field(default_factory=list)
 
 
 class SourcesFile(BaseModel):
     sources: list[SourceConfig]
+    query_families: list[str] = Field(default_factory=list)
 
 
 class ProfileConfig(BaseModel):
