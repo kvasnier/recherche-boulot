@@ -9,3 +9,9 @@ Thumbs.db
 .vscode/
 __pycache__/
 *.pyc
+.venv/
+*.egg-info/
+jobagent.db
+reports/job_report.md
+reports/job_report.csv
+reports/job_report.html

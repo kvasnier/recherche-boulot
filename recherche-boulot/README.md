@@ -9,6 +9,7 @@ Application locale Python pour automatiser une veille d'offres d'emploi senior e
 - dedoublonnage par hash de contenu et URL canonique
 - prefiltrage par signaux positifs et negatifs
 - scoring via l'API OpenAI avec sortie JSON structuree
+- fallback de scoring local gratuit si l'API n'est pas disponible ou en quota
 - stockage SQLite
 - generation de rapports Markdown, CSV, HTML
 - generation d'une checklist d'acces aux sources
@@ -16,13 +17,13 @@ Application locale Python pour automatiser une veille d'offres d'emploi senior e
 ## Installation
 
 ```bash
-python3.11 -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 pip install -e .[dev]
 cp .env.example .env
 ```
 
-Configurer ensuite `OPENAI_API_KEY`, `OPENAI_MODEL` et ajuster `config/sources.yml`.
+Configurer ensuite `OPENAI_API_KEY`, `OPENAI_MODEL` si tu veux le scoring OpenAI, puis ajuster `config/sources.yml`.
 
 ## Commandes
 
@@ -30,8 +31,10 @@ Configurer ensuite `OPENAI_API_KEY`, `OPENAI_MODEL` et ajuster `config/sources.y
 jobagent init
 jobagent fetch
 jobagent score
+jobagent score --mode local
 jobagent report
 jobagent run
+jobagent reset
 jobagent sources-check
 ```
 
@@ -41,8 +44,19 @@ jobagent sources-check
 2. Ajuster `config/profile.yml`.
 3. Lancer `jobagent init`.
 4. Lancer `jobagent fetch`.
-5. Configurer la cle OpenAI puis lancer `jobagent score`.
+5. Soit lancer `jobagent score --mode local` pour un scoring gratuit, soit configurer la cle OpenAI puis lancer `jobagent score`.
 6. Generer les rapports avec `jobagent report`.
+
+## Repartir de zero
+
+```bash
+jobagent reset
+jobagent fetch
+jobagent score --mode local
+jobagent report
+```
+
+`jobagent reset` supprime la base SQLite locale et les rapports generes (`job_report.*`) sans toucher aux fichiers de configuration ni aux exemples versionnes.
 
 ## Notes de conformite
 
@@ -70,3 +84,9 @@ reports/
 pytest
 ruff check .
 ```
+
+## Modes de scoring
+
+- `jobagent score --mode auto` : essaie OpenAI, puis bascule automatiquement en local si la cle manque ou si le quota API est indisponible
+- `jobagent score --mode local` : scoring heuristique gratuit, sans appel API
+- `jobagent score --mode openai` : force le scoring OpenAI

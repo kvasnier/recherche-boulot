@@ -14,7 +14,7 @@ from jobagent.pipeline.deduplicate import deduplicate_jobs
 from jobagent.pipeline.normalize import normalize_raw_job
 from jobagent.pipeline.prefilter import apply_prefilter
 from jobagent.pipeline.report import generate_reports, generate_source_checklist
-from jobagent.pipeline.score import score_job
+from jobagent.pipeline.score import ScoreMode, score_job
 
 app = typer.Typer(help="Local job search automation for senior AI leadership roles.")
 
@@ -61,8 +61,14 @@ def fetch() -> None:
 
 
 @app.command()
-def score(limit: int = typer.Option(20, min=1, help="Nombre max d'offres a scorer")) -> None:
-    """Score les offres non scorees avec l'API OpenAI."""
+def score(
+    limit: int = typer.Option(20, min=1, help="Nombre max d'offres a scorer"),
+    mode: ScoreMode = typer.Option(
+        "auto",
+        help="Mode de scoring: auto (OpenAI puis local), openai, ou local.",
+    ),
+) -> None:
+    """Score les offres non scorees avec OpenAI ou un fallback local."""
     profile = load_profile()
     with session_scope() as session:
         jobs = list(
@@ -76,15 +82,17 @@ def score(limit: int = typer.Option(20, min=1, help="Nombre max d'offres a score
         if not jobs:
             typer.echo("Aucune offre a scorer.")
             return
+        scored_count = 0
         for job in jobs:
             try:
-                scored = score_job(job, profile)
+                scored = score_job(job, profile, mode=mode)
             except Exception as exc:
                 typer.echo(f"Echec scoring {job.url}: {exc}")
                 continue
             session.add(scored)
+            scored_count += 1
         session.commit()
-    typer.echo(f"{len(jobs)} offres traitees pour le scoring.")
+    typer.echo(f"{scored_count} offres scorees sur {len(jobs)}.")
 
 
 @app.command()
@@ -99,8 +107,28 @@ def report() -> None:
 def run() -> None:
     """Execute fetch + score + report."""
     fetch()
-    score()
+    score(mode="auto")
     report()
+
+
+@app.command()
+def reset() -> None:
+    """Supprime les artefacts locaux regenerables et reinitialise la base."""
+    removed_paths: list[Path] = []
+    for path in [
+        ROOT_DIR / "jobagent.db",
+        ROOT_DIR / "reports" / "job_report.md",
+        ROOT_DIR / "reports" / "job_report.csv",
+        ROOT_DIR / "reports" / "job_report.html",
+    ]:
+        if path.exists():
+            path.unlink()
+            removed_paths.append(path)
+    init_db()
+    typer.echo(
+        "Reset termine. Elements supprimes: "
+        + (", ".join(str(path) for path in removed_paths) if removed_paths else "aucun")
+    )
 
 
 @app.command("sources-check")
