@@ -1,0 +1,55 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "fit_score",
+    "recommendation",
+    "category",
+    "fit_reasons",
+    "red_flags",
+    "missing_information",
+    "suggested_application_angle",
+    "score_breakdown"
+  ],
+  "properties": {
+    "fit_score": { "type": "integer" },
+    "recommendation": {
+      "type": "string",
+      "enum": ["postuler", "analyser", "veille", "ecarter"]
+    },
+    "category": { "type": "string" },
+    "fit_reasons": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "red_flags": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "missing_information": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "suggested_application_angle": { "type": "string" },
+    "score_breakdown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ai_strategy_transformation",
+        "leadership_management",
+        "technical_ai_credibility",
+        "defense_sovereignty_operational",
+        "senior_exposure",
+        "personal_trajectory_fit"
+      ],
+      "properties": {
+        "ai_strategy_transformation": { "type": "integer" },
+        "leadership_management": { "type": "integer" },
+        "technical_ai_credibility": { "type": "integer" },
+        "defense_sovereignty_operational": { "type": "integer" },
+        "senior_exposure": { "type": "integer" },
+        "personal_trajectory_fit": { "type": "integer" }
+      }
+    }
+  }
+}

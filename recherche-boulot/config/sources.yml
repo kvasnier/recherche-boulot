@@ -1,0 +1,96 @@
+sources:
+  - name: mistral
+    type: lever
+    company: Mistral AI
+    enabled: true
+    company_slug: mistral
+    tags: ["genai", "deployment", "sovereign-ai"]
+  - name: safran_ai
+    type: lever
+    company: Safran.AI
+    enabled: true
+    company_slug: safran
+    tags: ["defense", "industry"]
+  - name: hugging_face
+    type: greenhouse
+    company: Hugging Face
+    enabled: false
+    board_token: huggingface
+    tags: ["genai"]
+  - name: dataiku
+    type: greenhouse
+    company: Dataiku
+    enabled: false
+    board_token: dataiku
+    tags: ["enterprise-ai"]
+  - name: harmattan
+    type: ashby
+    company: Harmattan AI
+    enabled: false
+    company_slug: harmattan-ai
+    tags: ["defense", "sovereignty"]
+  - name: linkedin_alerts
+    type: linkedin_email
+    company: LinkedIn Alerts
+    enabled: false
+    import_dir: "./imports/linkedin"
+    tags: ["manual-feed"]
+  - name: welcome_to_the_jungle_urls
+    type: generic_html
+    company: Welcome to the Jungle
+    enabled: false
+    search_urls: []
+    selectors:
+      job_card: "article"
+      title: "h2"
+      location: "[data-testid='job-location']"
+      url: "a"
+    tags: ["manual-feed"]
+  - name: thales
+    type: generic_html
+    company: Thales
+    enabled: false
+    search_urls:
+      - "URL_A_COMPLETER"
+    selectors:
+      job_card: ""
+      title: ""
+      location: ""
+      url: ""
+    tags: ["defense"]
+  - name: mbda
+    type: generic_html
+    company: MBDA
+    enabled: false
+    search_urls:
+      - "URL_A_COMPLETER"
+    selectors:
+      job_card: ""
+      title: ""
+      location: ""
+      url: ""
+    tags: ["defense"]
+  - name: naval_group
+    type: generic_html
+    company: Naval Group
+    enabled: false
+    search_urls:
+      - "URL_A_COMPLETER"
+    selectors:
+      job_card: ""
+      title: ""
+      location: ""
+      url: ""
+    tags: ["defense"]
+  - name: dassault_systemes
+    type: generic_html
+    company: Dassault Systemes
+    enabled: false
+    search_urls:
+      - "URL_A_COMPLETER"
+    selectors:
+      job_card: ""
+      title: ""
+      location: ""
+      url: ""
+    tags: ["industry"]
