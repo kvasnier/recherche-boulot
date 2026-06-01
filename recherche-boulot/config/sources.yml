@@ -6,17 +6,29 @@ sources:
     company_slug: mistral
     tags: ["genai", "deployment", "sovereign-ai"]
   - name: safran_ai
-    type: lever
+    type: generic_html
     company: Safran.AI
-    enabled: true
-    company_slug: safran
-    tags: ["defense", "industry"]
+    enabled: false
+    search_urls:
+      - "https://www.safran-group.com/jobs?items_per_page=50&countries%5B%5D=1002-france&sort=relevance"
+    selectors:
+      job_card: ""
+      title: ""
+      location: ""
+      url: ""
+    tags: ["defense", "industry", "cloudflare-blocked", "manual-feed"]
   - name: hugging_face
-    type: greenhouse
+    type: generic_html
     company: Hugging Face
     enabled: false
-    board_token: huggingface
-    tags: ["genai"]
+    search_urls:
+      - "https://huggingface.co/careers"
+    selectors:
+      job_card: ""
+      title: ""
+      location: ""
+      url: ""
+    tags: ["genai", "manual-feed"]
   - name: dataiku
     type: greenhouse
     company: Dataiku

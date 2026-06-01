@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import re
 from datetime import datetime
 
 from selectolax.parser import HTMLParser
@@ -17,37 +16,63 @@ class AshbyFetcher(BaseFetcher):
         url = f"https://jobs.ashbyhq.com/{self.source.company_slug}"
         response = self.client.get(url)
         response.raise_for_status()
+        payload = _extract_app_data(response.text)
         parser = HTMLParser(response.text)
         jobs: list[RawJob] = []
-        for script in parser.css("script"):
-            text = script.text() or ""
-            if "jobPostings" not in text:
-                continue
-            match = re.search(r'"jobPostings":(\[.*?\])', text)
-            if not match:
-                continue
-            for item in json.loads(match.group(1)):
-                jobs.append(
-                    RawJob(
-                        source=self.source.name,
-                        source_type=self.source.type,
-                        company=self.source.company,
-                        title=item.get("title", ""),
-                        location=_join_location(item.get("locationName")),
-                        remote_policy=item.get("workplaceType"),
-                        employment_type=item.get("employmentType"),
-                        url=f"https://jobs.ashbyhq.com/{self.source.company_slug}/{item.get('id')}",
-                        description_raw=item.get("description", ""),
-                        date_posted=_parse_date(item.get("publishedDate")),
-                        metadata=item,
-                    )
+        for item in (payload.get("jobBoard") or {}).get("jobPostings", []):
+            job_url = f"https://jobs.ashbyhq.com/{self.source.company_slug}/{item.get('id')}"
+            description = _extract_job_description(parser, item.get("id"))
+            jobs.append(
+                RawJob(
+                    source=self.source.name,
+                    source_type=self.source.type,
+                    company=self.source.company,
+                    title=item.get("title", ""),
+                    location=_join_location(item),
+                    remote_policy=item.get("workplaceType"),
+                    employment_type=item.get("employmentType"),
+                    url=job_url,
+                    description_raw=description,
+                    date_posted=_parse_date(item.get("publishedDate") or item.get("updatedAt")),
+                    metadata=item,
                 )
-            break
+            )
         return jobs
 
 
-def _join_location(value: str | None) -> str | None:
-    return value or None
+def _extract_app_data(html: str) -> dict:
+    marker = "window.__appData = "
+    start = html.find(marker)
+    if start == -1:
+        return {}
+    start += len(marker)
+    decoder = json.JSONDecoder()
+    try:
+        payload, _ = decoder.raw_decode(html[start:])
+    except json.JSONDecodeError:
+        return {}
+    if isinstance(payload, dict):
+        return payload
+    return {}
+
+
+def _join_location(item: dict) -> str | None:
+    locations = [item.get("locationName")]
+    for secondary in item.get("secondaryLocations") or []:
+        name = secondary.get("locationName")
+        if name:
+            locations.append(name)
+    cleaned = [location for location in locations if location]
+    return " / ".join(cleaned) if cleaned else None
+
+
+def _extract_job_description(parser: HTMLParser, job_id: str | None) -> str:
+    if not job_id:
+        return ""
+    target = parser.css_first(f'a[href$="/{job_id}"]')
+    if target is not None:
+        return target.text(strip=True)
+    return ""
 
 
 def _parse_date(value: str | None) -> datetime | None:

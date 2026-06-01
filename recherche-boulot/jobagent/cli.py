@@ -12,7 +12,7 @@ from jobagent.fetchers import FETCHER_REGISTRY
 from jobagent.models import JobPosting, SourceChecklistItem
 from jobagent.pipeline.deduplicate import deduplicate_jobs
 from jobagent.pipeline.normalize import normalize_raw_job
-from jobagent.pipeline.prefilter import apply_prefilter
+from jobagent.pipeline.prefilter import apply_prefilter, evaluate_job
 from jobagent.pipeline.report import generate_reports, generate_source_checklist
 from jobagent.pipeline.score import ScoreMode, score_job
 
@@ -38,6 +38,7 @@ def fetch() -> None:
     profile = load_profile()
     source_configs = load_sources().sources
     fetched_jobs: list[JobPosting] = []
+    skipped_jobs = 0
     for source in source_configs:
         if not source.enabled:
             continue
@@ -52,17 +53,25 @@ def fetch() -> None:
             continue
         for raw_job in raw_jobs:
             normalized = normalize_raw_job(raw_job)
+            decision = evaluate_job(normalized, profile)
+            if decision.excluded:
+                skipped_jobs += 1
+                continue
             fetched_jobs.append(apply_prefilter(normalized, profile))
     deduped = deduplicate_jobs(fetched_jobs)
     with session_scope() as session:
         for job in deduped:
             upsert_job(session, job)
-    typer.echo(f"{len(deduped)} offres importees.")
+    typer.echo(f"{len(deduped)} offres importees. {skipped_jobs} offres exclues avant insertion.")
 
 
 @app.command()
 def score(
-    limit: int = typer.Option(20, min=1, help="Nombre max d'offres a scorer"),
+    limit: int | None = typer.Option(
+        None,
+        min=1,
+        help="Nombre max d'offres a scorer. Par defaut, score toutes les offres non scorees.",
+    ),
     mode: ScoreMode = typer.Option(
         "auto",
         help="Mode de scoring: auto (OpenAI puis local), openai, ou local.",
@@ -71,14 +80,14 @@ def score(
     """Score les offres non scorees avec OpenAI ou un fallback local."""
     profile = load_profile()
     with session_scope() as session:
-        jobs = list(
-            session.exec(
-                select(JobPosting)
-                .where(JobPosting.fit_score.is_(None))
-                .where(JobPosting.status != "rejected")
-                .limit(limit)
-            )
+        statement = (
+            select(JobPosting)
+            .where(JobPosting.fit_score.is_(None))
+            .where(JobPosting.status != "rejected")
         )
+        if limit is not None:
+            statement = statement.limit(limit)
+        jobs = list(session.exec(statement))
         if not jobs:
             typer.echo("Aucune offre a scorer.")
             return
@@ -140,6 +149,22 @@ def sources_check() -> None:
 
 
 def _build_checklist_item(source) -> SourceChecklistItem:
+    if "cloudflare-blocked" in source.tags:
+        return SourceChecklistItem(
+            name=source.name,
+            source_type=source.type,
+            company=source.company,
+            enabled=source.enabled,
+            access_method="Page publique mais protection anti-bot / Cloudflare sur le site cible",
+            automatable="non",
+            manual_actions=[
+                "Passer par les alertes ou URLs filtrees manuelles",
+                "Verifier les conditions d'utilisation avant tout scraping",
+                "Fournir un export HTML ou une liste d'URLs publiques si besoin",
+            ],
+            risks=["Blocage serveur cote site", "Aucun contournement anti-bot autorise"],
+            implementation_priority="moyenne",
+        )
     if source.type == "linkedin_email":
         return SourceChecklistItem(
             name=source.name,

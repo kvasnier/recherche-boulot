@@ -90,3 +90,5 @@ ruff check .
 - `jobagent score --mode auto` : essaie OpenAI, puis bascule automatiquement en local si la cle manque ou si le quota API est indisponible
 - `jobagent score --mode local` : scoring heuristique gratuit, sans appel API
 - `jobagent score --mode openai` : force le scoring OpenAI
+- `jobagent score` : score par defaut toutes les offres non scorees
+- `jobagent score --limit 20` : limite explicitement le nombre d'offres a traiter
