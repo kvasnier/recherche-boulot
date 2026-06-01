@@ -1,0 +1,9 @@
+path: /home/blod/projects/video_analytics/data_old2
+train: train/images
+val: val/images
+
+nc: 3
+names:
+  0: vehicule_militaire
+  1: batiment
+  2: antenne_satellite

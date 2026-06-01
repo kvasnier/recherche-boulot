@@ -1,0 +1,16 @@
+path: data
+train: ../train/images
+val: ../val/images
+
+nc: 3
+names:
+  0: vehicule_militaire
+  1: batiment
+  2: antenne_satellite
+
+roboflow:
+  workspace: test-abwue
+  project: my-first-project-rp9ca
+  version: 1
+  license: Private
+  url: https://app.roboflow.com/test-abwue/my-first-project-rp9ca/1

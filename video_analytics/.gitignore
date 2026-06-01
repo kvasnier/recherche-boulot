@@ -1,0 +1,30 @@
+__pycache__/
+*.py[cod]
+*.so
+*.dylib
+*.dll
+*.egg-info/
+.eggs/
+.pytest_cache/
+.venv/
+venv/
+.env
+.DS_Store
+
+# Project outputs
+runs/
+outputs/
+artifacts/
+*.pt
+*.onnx
+*.engine
+*.jsonl
+
+# Dataset/video artifacts
+*.mp4
+*.avi
+*.mov
+*.mkv
+data/
+!data/.gitkeep
+!data/data.yaml.example

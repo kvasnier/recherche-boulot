@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Node / React
+node_modules/
+dist/
+.vite/
+
+# Env
+infra/.env
+.env
+.env.*
+
+# Docker
+*.log
+
+# OS / IDE
+.vSCode/
+.idea/
+.DS_Store
+
+# Data
+data/*
+

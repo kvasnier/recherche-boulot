@@ -1,0 +1,11 @@
+# Copiez ce fichier vers data/data.yaml et adaptez les chemins.
+# Exemple: cp data/data.yaml.example data/data.yaml
+
+path: data
+train: train/images
+val: val/images
+
+names:
+  0: vehicule_militaire
+  1: batiment
+  2: antenne_satellite
